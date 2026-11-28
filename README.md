@@ -38,7 +38,7 @@ Replace this picture with your own. Take a screenshot of the finished welcome sc
 
 ## AI note
 
-Replace this line with one sentence that says what you asked AI, or write "I didn't use AI".
+I used ChatGPT to understand the Flutter TODOs and complete the Roznamcha welcome screen.
 
 ## Next weeks
 
