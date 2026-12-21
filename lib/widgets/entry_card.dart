@@ -18,10 +18,17 @@ class EntryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A Card is a rounded surface that lifts its child off the background.
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      // Without this, the tap's ripple would paint over the rounded corners.
       clipBehavior: Clip.antiAlias,
+      // A ListTile is a ready-made row: something at the start (`leading`),
+      // a `title` with a `subtitle` under it, and something at the end
+      // (`trailing`).
       child: ListTile(
+        // The four parts of the design sheet's card: the mood icon, the
+        // title, the date under it, and the mood's label at the end.
         leading: Icon(moodIcon(entry.mood)),
         title: Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(formatDate(entry.date)),
