@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:roznamcha/entry.dart';
-import 'package:roznamcha/entry_queries.dart';
-import 'package:roznamcha/sample_entries.dart';
+import 'package:roznamcha/data/entry.dart';
+import 'package:roznamcha/logic/entry_queries.dart';
+import 'package:roznamcha/ui/format_date.dart';
+import 'package:roznamcha/data/sample_entries.dart';
 
 /// The titles of [entries], in order.
 List<String> titles(List<Entry> entries) {
@@ -56,9 +57,9 @@ void main() {
   test('Title A to Z ignores upper and lower case', () {
     final day = DateTime(2026, 11, 21);
     final fruit = [
-      Entry(title: 'banana', body: '', date: day, mood: Mood.okay),
-      Entry(title: 'Cherry', body: '', date: day, mood: Mood.okay),
-      Entry(title: 'Apple', body: '', date: day, mood: Mood.okay),
+      Entry(id: 1, title: 'banana', body: '', date: day, mood: Mood.okay),
+      Entry(id: 2, title: 'Cherry', body: '', date: day, mood: Mood.okay),
+      Entry(id: 3, title: 'Apple', body: '', date: day, mood: Mood.okay),
     ];
     expect(titles(sortEntries(fruit, SortOrder.titleAToZ)), [
       'Apple',
@@ -74,8 +75,8 @@ void main() {
   test('Sorting gives a new list and leaves the given list alone', () {
     final day = DateTime(2026, 11, 21);
     final given = [
-      Entry(title: 'B', body: '', date: day, mood: Mood.okay),
-      Entry(title: 'A', body: '', date: day, mood: Mood.okay),
+      Entry(id: 1, title: 'B', body: '', date: day, mood: Mood.okay),
+      Entry(id: 2, title: 'A', body: '', date: day, mood: Mood.okay),
     ];
     final sorted = sortEntries(given, SortOrder.titleAToZ);
     expect(titles(sorted), ['A', 'B']);

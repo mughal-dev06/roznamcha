@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:roznamcha/screens/name_form_screen.dart';
+import 'package:roznamcha/ui/screens/name_form_screen.dart';
 
 import 'phone.dart';
 

@@ -1,30 +1,37 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../entry.dart';
+import '../../data/entry.dart';
+import '../../logic/entries_notifier.dart';
 import '../widgets/mood_icon.dart';
 
-/// Step 3 of Roznamcha: the add screen, a form for a new entry.
-///
-/// It is week 4's form pattern again: a Form with a key, one controller per
-/// field, a validator, and a callback for the result. The new part is how it
-/// ends: it hands the entry back through `onSave`, then closes itself.
-class AddEntryScreen extends StatefulWidget {
-  const AddEntryScreen({super.key, required this.onSave});
+class EntryFormScreen extends StatefulWidget {
+  const EntryFormScreen({super.key, required this.notifier, this.entry});
 
-  /// Called with the new entry when the user taps Save and the title is
-  /// fine. That is how data goes back to the screen that opened this one.
-  final ValueChanged<Entry> onSave;
+  final EntriesNotifier notifier;
+  final Entry? entry;
 
   @override
-  State<AddEntryScreen> createState() => _AddEntryScreenState();
+  State<EntryFormScreen> createState() => _EntryFormScreenState();
 }
 
-class _AddEntryScreenState extends State<AddEntryScreen> {
+class _EntryFormScreenState extends State<EntryFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _bodyController = TextEditingController();
-  // The mood the user picked. Happy until they pick another.
-  Mood _mood = Mood.happy;
+
+  late final TextEditingController _titleController;
+  late final TextEditingController _bodyController;
+
+  late Mood _mood;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _titleController = TextEditingController(text: widget.entry?.title);
+
+    _bodyController = TextEditingController(text: widget.entry?.body);
+
+    _mood = widget.entry?.mood ?? Mood.happy;
+  }
 
   @override
   void dispose() {
@@ -35,31 +42,38 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
 
   String? _validateTitle(String? value) {
     final title = value?.trim() ?? '';
+
     if (title.isEmpty) {
       return 'Please enter a title.';
     }
+
     return null;
   }
 
-  /// Runs when the user taps Save.
   void _save() {
-    // Two jobs, in this order: report, then close. `widget.onSave` hands
-    // the new entry to whoever opened this screen, and `Navigator.pop` takes
-    // this screen off the stack.
     if (_formKey.currentState!.validate()) {
-      widget.onSave(
-        Entry(
-          title: _titleController.text.trim(),
-          body: _bodyController.text.trim(),
-          date: DateTime.now(),
-          mood: _mood,
-        ),
-      );
+      final title = _titleController.text.trim();
+      final body = _bodyController.text.trim();
+      final entry = widget.entry;
+
+      if (entry == null) {
+        widget.notifier.add(title: title, body: body, mood: _mood);
+      } else {
+        widget.notifier.update(
+          Entry(
+            id: entry.id,
+            title: title,
+            body: body,
+            date: entry.date,
+            mood: _mood,
+          ),
+        );
+      }
+
       Navigator.pop(context);
     }
   }
 
-  /// One mood the user can pick. The chip for the picked mood is filled.
   Widget _moodChip(Mood mood) {
     return ChoiceChip(
       avatar: Icon(moodIcon(mood), size: 18),
@@ -77,12 +91,13 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('New entry')),
+      appBar: AppBar(
+        title: Text(widget.entry == null ? 'New entry' : 'Edit entry'),
+      ),
       body: Form(
         key: _formKey,
-        // A plain ListView with a few children, not ListView.builder: the
-        // form is short, but it must scroll when the keyboard covers it.
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
@@ -101,7 +116,6 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
               controller: _bodyController,
               decoration: const InputDecoration(
                 labelText: 'What happened today?',
-                // Keep the label at the top of a tall field.
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(),
               ),
@@ -111,8 +125,6 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
             const SizedBox(height: 16),
             Text('Mood', style: text.titleSmall),
             const SizedBox(height: 8),
-            // A Wrap is a Row that moves to a new line when it runs out of
-            // width.
             Wrap(
               spacing: 8,
               children: [

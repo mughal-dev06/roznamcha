@@ -1,21 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:roznamcha/screens/home_screen.dart';
-import 'package:roznamcha/weather.dart';
-import 'package:roznamcha/widgets/entry_card.dart';
-import 'package:roznamcha/widgets/weather_line.dart';
+import 'package:roznamcha/data/entry.dart';
+import 'package:roznamcha/data/weather.dart';
+import 'package:roznamcha/logic/entries_notifier.dart';
+import 'package:roznamcha/ui/screens/home_screen.dart';
+import 'package:roznamcha/ui/widgets/entry_card.dart';
+import 'package:roznamcha/ui/widgets/weather_line.dart';
 
+import 'fake_repository.dart';
 import 'fake_weather.dart';
 import 'phone.dart';
 
-/// Builds the home screen alone, on the phone-sized screen. The weather
-/// comes from `fakeWeather`, and the second pump lets it arrive.
-Future<void> pumpHome(WidgetTester tester) async {
+/// Builds the home screen alone, on the phone-sized screen. The entries
+/// come from [notifier], or from a new notifier with the eight sample
+/// entries. The weather comes from `fakeWeather`, and the second pump lets
+/// it arrive.
+Future<void> pumpHome(WidgetTester tester, {EntriesNotifier? notifier}) async {
   await pumpOnPhone(
     tester,
-    const MaterialApp(
-      home: HomeScreen(name: 'Ali', loadWeather: fakeWeather),
+    MaterialApp(
+      home: HomeScreen(
+        name: 'Ali',
+        notifier: notifier ?? fakeNotifier(),
+        loadWeather: fakeWeather,
+      ),
     ),
   );
   await tester.pump();
@@ -27,8 +36,9 @@ bool isAbove(WidgetTester tester, Finder above, Finder below) {
 }
 
 void main() {
-  // The tests of weeks 4 and 5. All nine pass: the list, the search and the
-  // sort are given code now.
+  // The first twelve tests are weeks 4, 5 and 6's. They pass before and
+  // after the TODOs: they are the safety net for TODO 5. A refactor changes
+  // how the code is built, and not what it does, so these must stay green.
   testWidgets('The home screen greets the user by name', (tester) async {
     await pumpHome(tester);
     expect(find.text('Hi, Ali'), findsOneWidget);
@@ -37,8 +47,12 @@ void main() {
   testWidgets('Nothing overflows on the home screen', (tester) async {
     await pumpOnPhone(
       tester,
-      const MaterialApp(
-        home: HomeScreen(name: 'Fatima Noor', loadWeather: fakeWeather),
+      MaterialApp(
+        home: HomeScreen(
+          name: 'Fatima Noor',
+          notifier: fakeNotifier(),
+          loadWeather: fakeWeather,
+        ),
       ),
     );
     await tester.pump();
@@ -77,8 +91,12 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      const MaterialApp(
-        home: HomeScreen(name: 'Ali', loadWeather: fakeWeather),
+      MaterialApp(
+        home: HomeScreen(
+          name: 'Ali',
+          notifier: fakeNotifier(),
+          loadWeather: fakeWeather,
+        ),
       ),
     );
     await tester.pump();
@@ -135,8 +153,7 @@ void main() {
     expect(tester.getTopLeft(first).dy, lessThan(300));
   });
 
-  // Week 6. These two tests pass before and after the TODOs: they check
-  // given code.
+  // Week 6
   testWidgets('The weather line sits between the greeting and the search', (
     tester,
   ) async {
@@ -159,7 +176,11 @@ void main() {
     await pumpOnPhone(
       tester,
       MaterialApp(
-        home: HomeScreen(name: 'Ali', loadWeather: countingWeather),
+        home: HomeScreen(
+          name: 'Ali',
+          notifier: fakeNotifier(),
+          loadWeather: countingWeather,
+        ),
       ),
     );
     await tester.pump();
@@ -171,7 +192,7 @@ void main() {
     expect(loads, 1);
   });
 
-  // TODO 3
+  // Week 6, TODO 3
   testWidgets('The home screen shows the temperature under the greeting', (
     tester,
   ) async {
@@ -179,5 +200,62 @@ void main() {
     final temperature = find.textContaining('20°C');
     expect(temperature, findsOneWidget);
     expect(isAbove(tester, find.text('Hi, Ali'), temperature), isTrue);
+  });
+
+  // This test passes before and after TODO 5. A wrong answer to TODO 5 can
+  // break it: a screen that adds itself as a listener must remove itself
+  // when it leaves. A ListenableBuilder does both by itself.
+  testWidgets('When the home screen is gone, it no longer listens', (
+    tester,
+  ) async {
+    final notifier = fakeNotifier();
+    await pumpHome(tester, notifier: notifier);
+    // Another widget takes the home screen's place, so its State is disposed.
+    await tester.pumpWidget(const SizedBox());
+    notifier.add(title: 'Eid shopping', body: '', mood: Mood.happy);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  // TODO 5 (they also need TODO 1)
+  testWidgets('The home screen shows the entries the notifier holds', (
+    tester,
+  ) async {
+    final exam = Entry(
+      id: 1,
+      title: 'Midterm tomorrow',
+      body: 'Eight weeks of notes on one table.',
+      date: DateTime(2026, 11, 24),
+      mood: Mood.okay,
+    );
+    await pumpHome(tester, notifier: fakeNotifier([exam]));
+    expect(find.text('Midterm tomorrow'), findsOneWidget);
+    expect(find.byType(EntryCard), findsOneWidget);
+    expect(find.text('Rain in Lahore'), findsNothing);
+  });
+
+  testWidgets('When the notifier adds an entry, the list shows it at once', (
+    tester,
+  ) async {
+    final notifier = fakeNotifier();
+    await pumpHome(tester, notifier: notifier);
+    expect(find.text('Eid shopping'), findsNothing);
+    // No tap and no setState: only the notifier changes.
+    notifier.add(title: 'Eid shopping', body: '', mood: Mood.happy);
+    await tester.pump();
+    expect(find.text('Eid shopping'), findsOneWidget);
+  });
+
+  // TODO 5 (it also needs TODO 1 and TODO 4)
+  testWidgets('When the notifier deletes an entry, the list drops it', (
+    tester,
+  ) async {
+    final notifier = fakeNotifier();
+    await pumpHome(tester, notifier: notifier);
+    expect(find.text('Rain in Lahore'), findsOneWidget);
+    notifier.delete(8);
+    await tester.pump();
+    expect(find.text('Rain in Lahore'), findsNothing);
+    expect(find.text('Quiz went badly'), findsOneWidget);
   });
 }

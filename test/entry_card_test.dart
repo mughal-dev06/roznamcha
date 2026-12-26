@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:roznamcha/entry.dart';
-import 'package:roznamcha/widgets/entry_card.dart';
+import 'package:roznamcha/data/entry.dart';
+import 'package:roznamcha/ui/widgets/entry_card.dart';
 
 import 'phone.dart';
 
 final _entry = Entry(
+  id: 2,
   title: 'Chai with Zain',
   body: 'Two cups each.',
   date: DateTime(2026, 11, 5),

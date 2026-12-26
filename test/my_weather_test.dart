@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roznamcha/weather.dart';
+import 'package:roznamcha/data/weather.dart';
 
 void main() {
   test('Example: a cold morning in Murree', () {

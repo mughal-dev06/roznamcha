@@ -1,4 +1,4 @@
-import 'package:roznamcha/weather.dart';
+import 'package:roznamcha/data/weather.dart';
 
 /// A weather loader for the tests: it completes at once, without the internet.
 Future<Weather> fakeWeather() async {

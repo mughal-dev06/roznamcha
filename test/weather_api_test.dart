@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:roznamcha/weather.dart';
-import 'package:roznamcha/weather_api.dart';
+import 'package:roznamcha/data/weather.dart';
+import 'package:roznamcha/data/weather_api.dart';
 
 import 'weather_test.dart' show lahoreResponse;
 
@@ -64,7 +64,7 @@ DioException failure(DioExceptionType type, {int? statusCode}) {
 }
 
 void main() {
-  // These two tests pass before and after the TODOs: they check given code.
+  // Week 6's tests. All ten pass: the request is given code now.
   test('The Dio knows the address and waits at most 10 seconds', () {
     final dio = createWeatherDio();
     expect(dio.options.baseUrl, 'https://api.open-meteo.com');
@@ -80,7 +80,7 @@ void main() {
     );
   });
 
-  // TODO 5
+  // Week 6, TODO 5
   test(
     'The request is a GET for the current temperature in the city',
     () async {
@@ -99,7 +99,7 @@ void main() {
     },
   );
 
-  // TODO 5 (it also needs TODO 1)
+  // Week 6, TODO 5 and TODO 1
   test('The response becomes a Weather', () async {
     final adapter = FakeAdapter((options) => jsonResponse(lahoreResponse));
     final weather = await fetchCurrentWeather(dioWith(adapter));
@@ -107,7 +107,7 @@ void main() {
     expect(weather.unit, '°C');
   });
 
-  // TODO 6
+  // Week 6, TODO 6
   test('A connection error says there is no internet', () {
     final error = failure(DioExceptionType.connectionError);
     expect(weatherErrorMessage(error), 'No internet connection.');
@@ -129,14 +129,12 @@ void main() {
     );
   });
 
-  // This test passes before and after TODO 6: the starter's line is the
-  // sentence for every other type.
   test('Any other failure gets the general sentence', () {
     final error = failure(DioExceptionType.unknown);
     expect(weatherErrorMessage(error), 'Could not load the weather.');
   });
 
-  // TODO 7 (they also need TODO 5 and TODO 6)
+  // Week 6, TODO 7
   test('Without internet, the Future fails with a WeatherException', () async {
     final adapter = FakeAdapter((options) {
       throw DioException.connectionError(

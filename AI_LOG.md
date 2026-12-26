@@ -25,3 +25,13 @@ Entry 1 is required this week. Steps 6 and 7 of the handout tell you what to do.
 - **What was wrong or missing, and how I found it:** Initially, I pasted the factory constructor outside the Weather class. Dart showed syntax errors. I identified the problem from the error messages.
 - **What I changed:** I replaced the file with a complete Weather class and tested it using the provided test and my own Lahore weather response.
 - **One thing I learned:** A factory constructor belongs inside its class, and JSON data can be converted into Dart model objects using fromJson.
+## Week 7
+
+### Entry 1: one notifier and three layers
+
+- **The prompt (or a summary of it):** I asked AI for help implementing a shared EntriesNotifier and organizing the app into data, logic, and UI layers.
+- **What the AI produced:** AI provided code for loading, adding, updating, and deleting diary entries through the notifier.
+- **What was wrong or missing, and how I found it:** Some tests failed because the Home Screen and entry form were not properly connected to the notifier. I identified the issues by running the Flutter tests.
+- **What I changed:** I updated the notifier, Home Screen, and entry form. I also fixed the weather test import and checked the app on my phone.
+- **One thing I learned:** A shared ChangeNotifier helps keep multiple screens updated when data changes.
+

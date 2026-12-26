@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:roznamcha/weather.dart';
-import 'package:roznamcha/weather_api.dart';
-import 'package:roznamcha/widgets/weather_line.dart';
+import 'package:roznamcha/data/weather.dart';
+import 'package:roznamcha/data/weather_api.dart';
+import 'package:roznamcha/ui/widgets/weather_line.dart';
 
 import 'fake_weather.dart';
 import 'phone.dart';
@@ -22,7 +22,7 @@ Future<void> pumpLine(WidgetTester tester, WeatherLoader loadWeather) async {
 }
 
 void main() {
-  // This test passes before and after the TODOs: it checks given code.
+  // Week 6's tests. All seven pass: the weather line is given code now.
   testWidgets('The weather is loaded once, however often the line is built', (
     tester,
   ) async {
@@ -40,7 +40,7 @@ void main() {
     expect(loads, 1);
   });
 
-  // TODO 3
+  // Week 6, TODO 3
   testWidgets('While the weather is loading, the line says so', (tester) async {
     // A Completer makes a Future that this test completes when it wants.
     // Here it never does, so the line stays in its first state.
@@ -86,7 +86,7 @@ void main() {
     expect(find.text('Could not load the weather.'), findsOneWidget);
   });
 
-  // TODO 4 (they also need TODO 3)
+  // Week 6, TODO 4
   testWidgets('Try again loads the weather again, and shows it', (
     tester,
   ) async {

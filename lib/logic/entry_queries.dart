@@ -1,4 +1,4 @@
-import 'entry.dart';
+import '../data/entry.dart';
 
 /// The orders the home screen can show the entries in.
 enum SortOrder { newestFirst, oldestFirst, titleAToZ }

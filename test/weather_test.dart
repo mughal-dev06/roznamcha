@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:roznamcha/weather.dart';
+import 'package:roznamcha/data/weather.dart';
 
 /// A real response of the weather service for Lahore, copied on 22 Nov 2026
 /// and laid out on several lines. `'''` starts and ends a text of several
@@ -35,7 +35,8 @@ Map<String, dynamic> decode(String text) {
 }
 
 void main() {
-  // TODO 1
+  // Week 6's tests. All four pass: the model class is given code now.
+  // Week 6, TODO 1
   test('fromJson reads the temperature and the unit of a real response', () {
     final weather = Weather.fromJson(decode(lahoreResponse));
     expect(weather.temperature, 19.9);

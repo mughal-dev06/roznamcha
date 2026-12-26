@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../entry.dart';
+import '../../data/entry.dart';
+import '../format_date.dart';
 import 'mood_icon.dart';
 
 /// One entry in the home screen's list: a Card with a ListTile inside.
